@@ -354,6 +354,18 @@ def test_session_using_session_settings(app, client):
     assert "partitioned" in cookie
 
 
+def test_session_samesite_default(app: flask.Flask, client: FlaskClient) -> None:
+    assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+
+    @app.post("/set")
+    def set_session() -> str:
+        flask.session["k"] = "v"
+        return "ok"
+
+    rv = client.post("/set")
+    assert "samesite=lax" in rv.headers["set-cookie"].lower()
+
+
 def test_session_using_samesite_attribute(app, client):
     @app.route("/")
     def index():
